@@ -7,6 +7,7 @@ import (
 
 	"gopkg.in/yaml.v2"
 	"github.com/eclipse/paho.mqtt.golang"
+	"gopkg.in/natefinch/lumberjack.v2"
 	"mqtt-util/utils"
 )
 
@@ -19,6 +20,7 @@ type Config struct {
 	ClientID  string `yaml:"client_id"`
 	Topic     string `yaml:"topic"`
 	Mode      string `yaml:"mode"`
+	LogFile   string `yaml:"log_file"`
 }
 
 func loadConfig(path string) (*Config, error) {
@@ -36,10 +38,29 @@ func loadConfig(path string) (*Config, error) {
 }
 
 func main() {
+	// Load config first to get log file name
 	cfg, err := loadConfig("config.yaml")
 	if err != nil {
 		log.Fatalf("Failed to load config: %v", err)
 	}
+
+	logFile := cfg.LogFile
+	if logFile == "" {
+		logFile = "mqtt-util.log"
+	}
+	log.SetOutput(&lumberjack.Logger{
+		Filename:   logFile,
+		MaxSize:    5, // megabytes
+		MaxBackups: 3,
+		MaxAge:     28, //days
+		Compress:   true,
+	})
+
+	// Reload config in case log file setup changes anything (optional, but keep single instance)
+	// cfg, err = loadConfig("config.yaml")
+	// if err != nil {
+	//     log.Fatalf("Failed to load config: %v", err)
+	// }
 
 	opts := mqtt.NewClientOptions()
 	broker := fmt.Sprintf("tcp://%s:%d", cfg.Hostname, cfg.Port)

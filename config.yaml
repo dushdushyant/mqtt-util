@@ -1,3 +1,4 @@
+log_file: "mqtt-util.log"
 hostname: "test.mosquitto.org"
 port: 1883
 username: ""
