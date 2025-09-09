@@ -1,0 +1,8 @@
+hostname: "test.mosquitto.org"
+port: 1883
+username: ""
+password: ""
+qos: 0
+client_id: "mqtt-util-client"
+topic: "test/topic"
+mode: "subscriber"
